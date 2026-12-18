@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>City of Chaos • Night Courier</title>
+<style>
+body{margin:0;background:#101829;color:white;font: bold 14px system-ui;touch-action:none;user-select:none;overflow:hidden}
+canvas{display:block}header,footer{position:absolute;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center}
+header{top:5%;text-shadow:0 2px 4px black}footer{bottom:6%}
+em{font-size:clamp(17px,4vw,32px);letter-spacing:-1px}b{color:#ffbe54}
+button{border:2px solid #ffffff72;border-radius:20px;background:#111932cf;color:white;width:clamp(56px,10vw,84px);height:62px;font:bold 24px system-ui}
+button.on{background:#ff6851}#w{background:#72ffce;color:#122134}#w.on{background:white}
+aside{text-align:right;background:#111932e6;padding:10px;border-radius:10px}
+</style>
+<canvas></canvas>
+<header><div><em>CITY OF <b>CHAOS</b></em><br>NIGHT COURIER</div><aside></aside></header>
+<footer><div><button id="a" aria-label="Left">◀</button> <button id="d" aria-label="Right">▶</button></div>
+<div><button id="s" aria-label="Brake or reverse">▼</button> <button id="w" aria-label="Accelerate">▲</button></div></footer>
+<script>
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d'), hud=document.querySelector('aside')
+let W,H,zoom
+function resize(){
+ W=canvas.width=innerWidth; H=canvas.height=innerHeight
+ zoom=Math.min(W/410,H/490,1.6)
+}
+onresize=resize;resize()
+const keys={}, arrows={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
+function press(k,value){
+ if(!['w','a','s','d'].includes(k))return
+ keys[k]=value
+ document.getElementById(k).classList.toggle('on',value)
+}
+onkeydown=e=>press(arrows[e.key]||e.key.toLowerCase(),true)
+onkeyup=e=>press(arrows[e.key]||e.key.toLowerCase(),false)
+onblur=()=>Object.keys(keys).forEach(k=>press(k,false))
+for(const button of document.querySelectorAll('button')){
+ button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);press(button.id,true)}
+ button.onlostpointercapture=()=>press(button.id,false)
+}
+let x=0,y=0,heading=0,speed=0,stop=0,last=performance.now()
+const route=[[0,-320],[320,-320],[320,320],[0,320],[0,0]]
+function rect(color,x,y,w,h){
+ c.fillStyle=color;c.fillRect(x,y,w,h)
+}
+function block(i,j){
+ c.save();c.translate(i*320,j*320)
+ rect('#506077',-52,-52,320,320)
+ rect('#202b40',-48,-48,312,312)
+ for(let n=64;n<280;n+=34){
+  rect('#bcad86',n,0,16,2);rect('#bcad86',0,n,2,16)
+ }
+ for(let n=-32;n<=32;n+=8){
+  rect('#92a3b8',n,-46,4,10);rect('#92a3b8',-46,n,10,4)
+ }
+ rect('#63748a',52,52,216,216)
+ for(let u of [62,166])for(let v of [62,166]){
+  const accent=['#f7976c','#5ddbd5','#bb91fe'][Math.abs(i+j+u+v)%3]
+  rect('#141c34',u+5,v+6,94,94)
+  rect(accent,u,v,94,94)
+  rect('#364564',u+2,v+2,90,90)
+  rect('#273450',u+12,v+12,70,70)
+  rect('#50617a',u+18,v+18,26,22)
+  for(let l=6;l<90;l+=14)rect('#ffd283',u+l,v+90,8,4)
+ }
+ c.restore()
+}
+function frame(t){
+ const dt=Math.min((t-last)/1000,.05);last=t
+ speed+=((keys.w?240:0)-(keys.s?300:0))*dt
+ speed=Math.max(-105,Math.min(260,speed*Math.exp(-dt*((keys.w||keys.s) ? 0.65 : 2.8))))
+ heading+=((keys.d?1:0)-(keys.a?1:0))*dt*2.7*(speed<0?-1:1)
+ const nx=x+Math.sin(heading)*speed*dt,ny=y-Math.cos(heading)*speed*dt
+ const offset=n=>Math.abs(n-320*Math.round(n/320))
+ if(Math.min(offset(nx),offset(ny))<44){x=nx;y=ny}else speed=0
+ let [tx,ty]=route[stop%route.length]
+ if(Math.hypot(tx-x,ty-y)<34){stop++;[tx,ty]=route[stop%route.length]}
+ const distance=Math.hypot(tx-x,ty-y)
+ c.save();c.translate(W/2,H/2);c.scale(zoom,zoom);c.translate(-x,-y)
+ for(let i=Math.floor((x-W/zoom/2)/320);i<=Math.ceil((x+W/zoom/2)/320);i++)
+ for(let j=Math.floor((y-H/zoom/2)/320);j<=Math.ceil((y+H/zoom/2)/320);j++)block(i,j)
+ c.beginPath();c.arc(tx,ty,30+3*Math.sin(t/200),0,7);c.strokeStyle='#73ffca';c.lineWidth=5;c.stroke()
+ c.translate(x,y);c.save();c.rotate(heading)
+ rect('#111829',-10,-17,22,38);rect('#ff583e',-9,-18,18,36)
+ rect('#122039',-8,-11,16,20);rect('#ff8364',-7,-4,14,9)
+ for(let a of [-8,4]){rect('#fffacf',a,-18,4,3);rect('#ffb241',a,15,4,3)}
+ c.restore()
+ c.rotate(Math.atan2(ty-y,tx-x))
+ c.fillStyle='#73ffca';c.beginPath();c.moveTo(55,0);c.lineTo(39,-9);c.lineTo(43,0);c.lineTo(39,9);c.fill()
+ c.restore()
+ hud.innerHTML='<b>DROP '+(stop%5+1)+'/5 · '+Math.round(distance/3)+' m</b><br>₹'+stop*100+' earned'
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
