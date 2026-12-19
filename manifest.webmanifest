@@ -1,0 +1,17 @@
+{
+  "name": "CITY OF CHAOS",
+  "short_name": "City of Chaos",
+  "description": "Explore Sultan Bazaar and deliver parcels across the city. An original 3D game by CHETKURI INDU.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "theme_color": "#101e2f",
+  "background_color": "#101e2f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
