@@ -14,16 +14,23 @@
     #loading strong{font-size:2rem}#loading span{color:#ffbf36}
     #loading::after{content:"";height:3px;border-radius:2px;background:linear-gradient(90deg,#31465d 25%,#ffc146 50%,#31465d 75%);background-size:300% 100%;animation:travel 1.3s linear infinite}
     @keyframes travel{from{background-position:100% 0}to{background-position:0 0}}
-    #loading[hidden]{display:none}
+    #loading[hidden],#retry[hidden]{display:none}
+    #retry{background:#ffbf36;color:#172432;border:none;padding:.75rem 2rem;border-radius:1rem;margin:0 auto 1.2rem;font:inherit}
   </style>
-  <script type="module" crossorigin src="./assets/index-Bnkt4IoF.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-_3kRRHyp.js">
+  <script type="module" crossorigin src="./assets/index-CPDX55R5.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-BfzDCn-5.js">
   <link rel="modulepreload" crossorigin href="./assets/physics-DPWNhaAI.js">
   <link rel="stylesheet" crossorigin href="./assets/index-BC6A6_RO.css">
 </head>
 <body>
   <canvas id="game" aria-label="City of Chaos 3D game. Drag to look around."></canvas>
-  <div id="loading" role="status"><strong>CITY OF <span>CHAOS</span></strong><p>Loading Sultan Bazaar…</p></div>
+  <div id="loading" role="status"><strong>CITY OF <span>CHAOS</span></strong><p>Loading Sultan Bazaar…</p><button hidden id="retry" onclick="location.reload()">Retry</button></div>
+  <script>
+    // A broken module request can leave the loader visible before main.js runs.
+    setTimeout(function () {
+      if (!document.getElementById('loading').hidden) document.getElementById('retry').hidden = false
+    }, 12000)
+  </script>
   <main id="hud" hidden>
     <section id="mission" class="glass">
       <div class="parcel">
@@ -133,7 +140,8 @@
   <dialog id="menu" aria-label="Game paused">
     <div class="menu-inner">
       <h2>CITY OF <span>CHAOS</span></h2>
-      <div class="subtitle">NIGHT COURIER</div>
+      <div class="subtitle">MARINE DRIVE · 1.1</div>
+      <button id="updateGame" hidden>Restart with downloaded update</button>
       <p id="instructions"></p>
       <label>Graphics<select id="quality"><option>Low</option><option>Medium</option><option>High</option><option>Ultra</option></select></label>
       <label>Time of day<select id="time"><option value="8">Morning</option><option value="14">Afternoon</option><option value="17.6">Sunset</option><option value="22">Night</option></select></label>
